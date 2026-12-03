@@ -19,9 +19,22 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Backend (JoinInNESTJS)
+
+Frontenden kører på **port 3001**, og backenden (JoinInNESTJS) på **port 3009** (`PORT` i dens `.env`).
+Alle kald til `/api/*` proxies videre til backenden via `rewrites` i `next.config.ts`,
+så der er ingen CORS-opsætning nødvendig. Brug en anden backend-adresse med `BACKEND_URL=http://... npm run dev`.
+
+1. Start Neo4j
+2. Start backenden: `npm run start:dev` i JoinInNESTJS
+3. Start frontenden: `npm run dev` her
+
+Sider:
+- `/` – events (alle kan se; logget ind kan oprette/deltage; værten kan redigere/slette; admins kan se deltagere)
+- `/login` – log ind / opret konto
+- `/admin/users` – brugeroversigt (kun ADMIN: ban/unban, gør til admin, rapporter)
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
