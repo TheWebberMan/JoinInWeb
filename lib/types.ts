@@ -57,8 +57,6 @@ export interface JoinInEvent {
   description: string;
   tags: EventTag[];
   image: string;
-  lat: number;
-  long: number;
   date: string;
   address: string;
   host: EventHost | null;

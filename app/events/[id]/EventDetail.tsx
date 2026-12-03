@@ -139,15 +139,6 @@ export default function EventDetail() {
           <div>
             <h2 className="label">Om eventet</h2>
             <p className="leading-relaxed whitespace-pre-line text-zinc-700">{event.description}</p>
-
-            <a
-              href={`https://www.openstreetmap.org/?mlat=${event.lat}&mlon=${event.long}#map=16/${event.lat}/${event.long}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-violet-700 hover:underline"
-            >
-              🗺️ Se på kort
-            </a>
           </div>
 
           {/* Info + handlinger */}
