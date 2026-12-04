@@ -65,7 +65,8 @@ interface AuthContextValue {
   /** false under server-render/hydrering, true når localStorage er læst */
   ready: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (input: SignupInput) => Promise<void>;
+  /** Opretter brugeren. Logger IKKE ind – emailen skal bekræftes først. */
+  signup: (input: SignupInput) => Promise<{ verificationEmailSent: boolean }>;
   logout: () => void;
   /** api-kald med brugerens token. Logger ud automatisk ved 401. */
   request: <T>(path: string, opts?: { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown }) => Promise<T>;
@@ -103,10 +104,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signup = useCallback(
     async (input: SignupInput) => {
-      await api<User>("/auth/signup", { method: "POST", body: input });
-      await login(input.email, input.password);
+      const res = await api<User & { verificationEmailSent: boolean }>("/auth/signup", { method: "POST", body: input });
+      return { verificationEmailSent: res.verificationEmailSent };
     },
-    [login],
+    [],
   );
 
   const request = useCallback(
