@@ -39,7 +39,7 @@ export default function EventsPage() {
   // GET /events er åben for alle
   useEffect(() => {
     let cancelled = false;
-    api<(JoinInEvent & { tag?: string })[]>("/events")
+    request<(JoinInEvent & { tag?: string })[]>("/events")
       .then((data) => {
         if (cancelled) return;
         setEvents(data.filter((e) => !deletedEventIds.has(e.id)).map(normalizeEvent));
