@@ -52,7 +52,7 @@ export default function EventDetail() {
   useEffect(() => {
     let cancelled = false;
 
-    api<JoinInEvent>(`/events/${id}`)
+    request<JoinInEvent>(`/events/${id}`)
       .then((data) => {
         if (cancelled) return;
 
@@ -77,7 +77,7 @@ export default function EventDetail() {
     setRelatedLoading(true);
     setRelatedEvents([]);
 
-    api<JoinInEvent[]>(`/events/related/${id}`)
+    request<JoinInEvent[]>(`/events/related/${id}`)
       .then((data) => {
         if (cancelled) return;
 
