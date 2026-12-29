@@ -1,0 +1,9 @@
+services:
+  frontend:
+    build: .
+    container_name: nextjs-frontend
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
