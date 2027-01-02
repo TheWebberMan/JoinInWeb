@@ -8,6 +8,13 @@ import { GENDER_LABELS, type Gender } from "@/lib/types";
 
 type Mode = "login" | "signup";
 
+// Hvor man skal hen efter login: ?next= fra AuthGate, men kun interne stier
+// (ikke "//andet-domæne.dk" eller "https://..."), ellers forsiden.
+function nextPath() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : "/";
+}
+
 // Backenden svarer 403 med denne besked, når emailen ikke er bekræftet (auth.service.ts)
 const NOT_VERIFIED = "Please verify your email before logging in";
 
@@ -28,9 +35,9 @@ export default function LoginPage() {
   const [age, setAge] = useState("");
   const [gender, setGender] = useState<Gender>("OTHER");
 
-  // Allerede logget ind → videre til forsiden
+  // Allerede logget ind (eller lige logget ind) → videre til siden man ville ind på
   useEffect(() => {
-    if (session) router.replace("/");
+    if (session) router.replace(nextPath());
   }, [session, router]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -40,7 +47,7 @@ export default function LoginPage() {
     try {
       if (mode === "login") {
         await login(email, password);
-        router.push("/");
+        // Selve videresendelsen sker i useEffect ovenfor, når session er sat
       } else {
         const res = await signup({ name, email, password, age: Number(age), gender });
         setPendingEmail({ email, sent: res.verificationEmailSent });
