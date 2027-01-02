@@ -18,20 +18,26 @@ export default function EventCard({
   canJoin,
   participating,
   isAdmin,
+  canSeeParticipants,
+  canReport,
   onToggleJoin,
   onEdit,
   onDelete,
   onParticipants,
+  onReport,
 }: {
   event: JoinInEvent;
   canEdit: boolean;
   canJoin: boolean;
   participating: boolean;
   isAdmin: boolean;
+  canSeeParticipants: boolean; // admin eller vært
+  canReport: boolean; // alle indloggede undtagen værten
   onToggleJoin: () => Promise<void>;
   onEdit: () => void;
   onDelete: () => void;
   onParticipants: () => void;
+  onReport: () => void;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const [joining, setJoining] = useState(false);
@@ -58,6 +64,11 @@ export default function EventCard({
         <div className="absolute top-3 right-3 rounded-lg bg-zinc-900/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
           👥 {event.participantCount}
         </div>
+        {isAdmin && !!event.reportCount && (
+          <div className="absolute right-3 bottom-3 rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white shadow">
+            ⚑ {event.reportCount} {event.reportCount === 1 ? "rapport" : "rapporter"}
+          </div>
+        )}
         {participating && (
           <div className="absolute bottom-3 left-3 rounded-lg bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-white shadow">
             ✓ Du deltager
@@ -105,7 +116,7 @@ export default function EventCard({
               {joining ? "Vent…" : participating ? "Afmeld" : "Deltag"}
             </button>
           )}
-          {isAdmin && (
+          {canSeeParticipants && (
             <button className="btn btn-ghost" onClick={onParticipants}>
               Deltagere
             </button>
@@ -119,6 +130,16 @@ export default function EventCard({
                 Slet
               </button>
             </>
+          )}
+          {canReport && (
+            <button
+              className="btn btn-ghost px-3 text-zinc-500 hover:text-rose-700"
+              onClick={onReport}
+              title="Rapportér event"
+              aria-label={`Rapportér ${event.title}`}
+            >
+              ⚑
+            </button>
           )}
         </div>
       </div>

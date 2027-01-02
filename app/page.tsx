@@ -2,15 +2,25 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { api } from "@/lib/api";
 import { deletedEventIds, normalizeEvent } from "@/lib/events";
 import { useAuth } from "@/lib/auth";
 import { useParticipation } from "@/lib/participation";
-import { EVENT_TAGS, TAG_EMOJI, TAG_LABELS, type EventInput, type EventTag, type JoinInEvent } from "@/lib/types";
+import {
+  EVENT_REPORT_REASONS,
+  EVENT_TAGS,
+  TAG_EMOJI,
+  TAG_LABELS,
+  type EventInput,
+  type EventTag,
+  type JoinInEvent,
+  type ReportReason,
+  type ReportResult,
+} from "@/lib/types";
 import EventCard from "@/components/EventCard";
 import EventForm from "@/components/EventForm";
 import Modal from "@/components/Modal";
 import ParticipantsModal from "@/components/ParticipantsModal";
+import ReportModal from "@/components/ReportModal";
 import { useToast } from "@/components/Toast";
 
 type Dialog =
@@ -18,10 +28,11 @@ type Dialog =
   | { kind: "edit"; event: JoinInEvent }
   | { kind: "delete"; event: JoinInEvent }
   | { kind: "participants"; event: JoinInEvent }
+  | { kind: "report"; event: JoinInEvent }
   | null;
 
 export default function EventsPage() {
-  const { session, isAdmin, request } = useAuth();
+  const { session, isAdmin, ready, request } = useAuth();
   const toast = useToast();
   const { isParticipating, toggle } = useParticipation();
 
@@ -36,8 +47,10 @@ export default function EventsPage() {
 
   const reload = () => setReloadKey((k) => k + 1);
 
-  // GET /events er åben for alle
+  // GET /events kræver login (backenden filtrerer på brugerens alder), så tokenet skal med
+  // Vent til tokenet er læst fra localStorage (ready), ellers sendes første kald uden token
   useEffect(() => {
+    if (!ready) return;
     let cancelled = false;
     request<(JoinInEvent & { tag?: string })[]>("/events")
       .then((data) => {
@@ -49,7 +62,7 @@ export default function EventsPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, ready, request]);
 
   const visible = useMemo(() => {
     if (!events) return [];
@@ -95,6 +108,13 @@ export default function EventsPage() {
     } finally {
       setDeleting(false);
     }
+  }
+
+  // POST /events/report/:id – én rapport pr. bruger pr. event
+  async function reportEvent(event: JoinInEvent, reason: ReportReason) {
+    const result = await request<ReportResult>(`/events/report/${event.id}`, { method: "POST", body: { reason } });
+    setDialog(null);
+    toast(result.alreadyReported ? "Du havde allerede rapporteret eventet – grunden er opdateret" : "Tak – eventet er rapporteret");
   }
 
   // Deltag/Afmeld: backenden skifter selv mellem de to (toggle)
@@ -209,10 +229,13 @@ export default function EventsPage() {
                 canJoin={!!session && !isHost}
                 participating={isParticipating(event.id)}
                 isAdmin={isAdmin}
+                canSeeParticipants={isAdmin || isHost}
+                canReport={!!session && !isHost}
                 onToggleJoin={() => toggleJoin(event)}
                 onEdit={() => setDialog({ kind: "edit", event })}
                 onDelete={() => setDialog({ kind: "delete", event })}
                 onParticipants={() => setDialog({ kind: "participants", event })}
+                onReport={() => setDialog({ kind: "report", event })}
               />
             );
           })}
@@ -258,7 +281,27 @@ export default function EventsPage() {
         </Modal>
       )}
 
-      {dialog?.kind === "participants" && <ParticipantsModal event={dialog.event} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "participants" && (
+        <ParticipantsModal
+          event={dialog.event}
+          canReport={!!session && dialog.event.host?.id === session.id}
+          onClose={() => setDialog(null)}
+        />
+      )}
+
+      {dialog?.kind === "report" && (
+        <ReportModal
+          title="Rapportér event"
+          intro={
+            <>
+              Hvad er der galt med <strong className="text-zinc-900">{dialog.event.title}</strong>?
+            </>
+          }
+          reasons={EVENT_REPORT_REASONS}
+          onSubmit={(reason) => reportEvent(dialog.event, reason)}
+          onClose={() => setDialog(null)}
+        />
+      )}
     </div>
   );
 }
