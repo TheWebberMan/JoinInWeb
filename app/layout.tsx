@@ -5,6 +5,7 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import { ToastProvider } from "@/components/Toast";
 import Header from "@/components/Header";
+import AuthGate from "@/components/AuthGate";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,7 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<div className="h-16 border-b border-zinc-200/70 bg-white/75" />}>
               <Header />
             </Suspense>
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+              {/* Alle sider undtagen /login og /verify kræver et gyldigt JWT (se AuthGate) */}
+              <Suspense fallback={null}>
+                <AuthGate>{children}</AuthGate>
+              </Suspense>
+            </main>
           </ToastProvider>
         </AuthProvider>
       </body>
