@@ -14,3 +14,10 @@ services:
     environment:
       NODE_ENV: production
       BACKEND_URL: ${BACKEND_URL}
+
+    networks:
+      - joinin-network
+
+networks:
+  joinin-network:
+    name: joinin-network
